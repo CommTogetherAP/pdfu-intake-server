@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Podcast Planning Pre-Session Form — Podcasts Done For You</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0d1b4b;
+    --navy-mid: #1a3a7a;
+    --cyan: #00b4d8;
+    --cyan-light: #e0f7fa;
+    --orange: #f97316;
+    --white: #ffffff;
+    --off-white: #f8fafc;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --text-mid: #475569;
+    --text-light: #94a3b8;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(13,27,75,0.10);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(160deg, #e8f0fe 0%, #f0f9ff 50%, #fef9f0 100%);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 0 0 60px;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    padding: 24px 20px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(0,180,216,0.15) 0%, transparent 70%);
+  }
+  .header-inner { position: relative; max-width: 640px; margin: 0 auto; }
+  .header-logo { height: 56px; margin-bottom: 14px; }
+  .header-title { font-size: 1.4rem; font-weight: 800; color: var(--white); margin-bottom: 6px; }
+  .header-sub { font-size: 0.88rem; color: rgba(255,255,255,0.75); }
+
+  /* ── PROGRESS ── */
+  .progress-wrap { max-width: 640px; margin: 0 auto; padding: 20px 20px 0; }
+  .progress-bar { display: flex; gap: 6px; }
+  .prog-dot { flex: 1; height: 4px; border-radius: 2px; background: var(--border); transition: background .3s; }
+  .prog-dot.done { background: var(--cyan); }
+  .prog-dot.active { background: var(--orange); }
+
+  /* ── FORM CONTAINER ── */
+  .form-wrap { max-width: 640px; margin: 0 auto; padding: 20px; }
+
+  /* ── SECTION CARD ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .card h2 {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card .card-desc {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-bottom: 18px;
+    margin-top: 4px;
+  }
+
+  /* ── FIELDS ── */
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width:520px) { .field-row { grid-template-columns: 1fr; } }
+  .field-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+  .field-group:last-child { margin-bottom: 0; }
+  label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-mid);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  label .req { color: #e53935; }
+  input[type=text], input[type=url], input[type=email], textarea {
+    padding: 10px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--off-white);
+    transition: border-color .2s, box-shadow .2s;
+    width: 100%;
+  }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0,180,216,0.12);
+    background: var(--white);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* ── SOCIAL GRID ── */
+  .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media(max-width:520px) { .social-grid { grid-template-columns: 1fr; } }
+  .social-field label { font-size: 0.78rem; }
+
+  /* ── FILE UPLOAD ── */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    background: var(--off-white);
+    position: relative;
+  }
+  .upload-zone:hover { border-color: var(--cyan); background: var(--cyan-light); }
+  .upload-zone input[type=file] { display: none; }
+  .upload-zone .uz-icon { font-size: 2rem; margin-bottom: 6px; }
+  .upload-zone .uz-label { font-size: 0.85rem; font-weight: 700; color: var(--navy); }
+  .upload-zone .uz-hint { font-size: 0.72rem; color: var(--text-light); margin-top: 3px; }
+  .file-preview { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .file-item {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 10px;
+  }
+  .fi-name { flex: 1; font-size: 0.8rem; font-weight: 600; color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fi-size { font-size: 0.72rem; color: var(--text-light); }
+  .fi-remove { background: none; border: none; color: #e53935; cursor: pointer; font-size: 1rem; padding: 0 4px; }
+
+  /* ── OPTIONAL BADGE ── */
+  .opt-badge {
+    display: inline-block;
+    background: #f1f5f9;
+    color: var(--text-light);
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-left: 4px;
+  }
+
+  /* ── SUBMIT BUTTON ── */
+  .submit-wrap { text-align: center; margin-top: 8px; }
+  .btn-submit {
+    background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+    color: var(--white);
+    border: none;
+    border-radius: 10px;
+    padding: 16px 48px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(13,27,75,0.25);
+    transition: transform .15s, box-shadow .15s;
+    width: 100%;
+    max-width: 360px;
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(13,27,75,0.3); }
+  .btn-submit:active { transform: translateY(0); }
+  .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* ── PRIVACY NOTE ── */
+  .privacy-note {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-light);
+    margin-top: 12px;
+    padding: 0 20px;
+  }
+
+  /* ── SUCCESS STATE ── */
+  #successScreen {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  .success-icon { font-size: 4rem; margin-bottom: 20px; }
+  .success-title { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin-bottom: 12px; }
+  .success-msg { font-size: 0.9rem; color: var(--text-mid); line-height: 1.7; }
+  .success-ref { display: inline-block; background: var(--cyan-light); color: var(--navy); font-weight: 700; font-size: 0.82rem; padding: 6px 14px; border-radius: 8px; margin-top: 16px; }
+
+  /* ── ERROR ── */
+  .error-msg { color: #e53935; font-size: 0.8rem; margin-top: 6px; display: none; }
+  .field-group.has-error input, .field-group.has-error textarea { border-color: #e53935; }
+
+  /* ── LOADING ── */
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── DIVIDER ── */
+  hr { border: none; border-top: 1px solid var(--border); margin: 4px 0 18px; }
+</style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="site-header">
+  <div class="header-inner">
+    <img src="/pdfu-logo.png" alt="Podcasts Done For You" class="header-logo" onerror="this.style.display='none'">
+    <div class="header-title">Podcast Planning Pre-Session Form</div>
+    <div class="header-sub">Podcasts Done For You &mdash; Please complete before your session</div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-bar">
+    <div class="prog-dot active" id="pd1"></div>
+    <div class="prog-dot" id="pd2"></div>
+    <div class="prog-dot" id="pd3"></div>
+  </div>
+</div>
+
+<!-- FORM -->
+<div class="form-wrap">
+  <form id="intakeForm" novalidate>
+
+    <!-- SECTION 1: ABOUT YOU -->
+    <div class="card" id="sec1">
+      <h2>👤 About You</h2>
+      <div class="card-desc">Tell us about yourself and your business. Fields marked * are required.</div>
+      <hr>
+      <div class="field-row">
+        <div class="field-group" id="fg_name">
+          <label for="f_name">Your Full Name <span class="req">*</span></label>
+          <input type="text" id="f_name" name="f_name" placeholder="e.g. Sarah Johnson" autocomplete="name">
+          <div class="error-msg" id="err_name">Please enter your name.</div>
+        </div>
+        <div class="field-group" id="fg_biz">
+          <label for="f_biz">Business / Organisation <span class="req">*</span></label>
+          <input type="text" id="f_biz" name="f_biz" placeholder="e.g. Bloom Consulting" autocomplete="organization">
+          <div class="error-msg" id="err_biz">Please enter your business name.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group" id="fg_role">
+          <label for="f_role">Your Role / Title <span class="req">*</span></label>
+          <input type="text" id="f_role" name="f_role" placeholder="e.g. Business Coach" autocomplete="organization-title">
+          <div class="error-msg" id="err_role">Please enter your role.</div>
+        </div>
+        <div class="field-group" id="fg_industry">
+          <label for="f_industry">Industry / Sector <span class="req">*</span></label>
+          <input type="text" id="f_industry" name="f_industry" placeholder="e.g. Finance, Health, Legal">
+          <div class="error-msg" id="err_industry">Please enter your industry.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label for="f_web">Website URL <span class="opt-badge">optional</span></label>
+          <input type="url" id="f_web" name="f_web" placeholder="https://yourbusiness.com.au" autocomplete="url">
+        </div>
+        <div class="field-group">
+          <label for="f_email">Email Address <span class="opt-badge">optional</span></label>
+          <input type="email" id="f_email" name="f_email" placeholder="you@yourbusiness.com.au" autocomplete="email">
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="f_creds">Credentials &amp; Experience <span class="opt-badge">optional</span></label>
+        <textarea id="f_creds" name="f_creds" rows="3" placeholder="e.g. 15 years in financial planning, CFP certified, author of..."></textarea>
+      </div>
+    </div>
+
+    <!-- SECTION 2: SOCIAL MEDIA -->
+    <div class="card" id="sec2">
+      <h2>📱 Social Media Profiles <span class="opt-badge">all optional</span></h2>
+      <div class="card-desc">Share any profiles you'd like us to review before your session.</div>
+      <hr>
+      <div class="social-grid">
+        <div class="social-field field-group">
+          <label for="f_linkedin_personal">💼 LinkedIn (Personal)</label>
+          <input type="url" id="f_linkedin_personal" name="f_linkedin_personal" placeholder="linkedin.com/in/yourname">
+        </div>
+        <div class="social-field field-group">
+          <label for="f_linkedin_biz">🏢 LinkedIn (Business)</label>
+          <input type="url" id="f_linkedin_biz" name="f_linkedin_biz" placeholder="linkedin.com/company/yourbiz">
+        </div>
+        <div class="social-field field-group">
+          <label for="f_facebook_personal">👤 Facebook (Personal)</label>
+          <input type="url" id="f_facebook_personal" name="f_facebook_personal" placeholder="facebook.com/yourname">
+        </div>
+        <div class="social-field field-group">
+          <label for="f_facebook_biz">📘 Facebook (Business)</label>
+          <input type="url" id="f_facebook_biz" name="f_facebook_biz" placeholder="facebook.com/yourbizpage">
+        </div>
+        <div class="social-field field-group">
+          <label for="f_instagram">📸 Instagram</label>
+          <input type="url" id="f_instagram" name="f_instagram" placeholder="instagram.com/yourhandle">
+        </div>
+        <div class="social-field field-group">
+          <label for="f_reddit">🤖 Reddit</label>
+          <input type="url" id="f_reddit" name="f_reddit" placeholder="reddit.com/u/yourhandle">
+        </div>
+        <div class="social-field field-group">
+          <label for="f_twitter">🐦 X / Twitter</label>
+          <input type="url" id="f_twitter" name="f_twitter" placeholder="x.com/yourhandle">
+        </div>
+        <div class="social-field field-group">
+          <label for="f_tiktok">🎵 TikTok</label>
+          <input type="url" id="f_tiktok" name="f_tiktok" placeholder="tiktok.com/@yourhandle">
+        </div>
+        <div class="social-field field-group" style="grid-column:1/-1;">
+          <label for="f_gmb">📍 Google My Business</label>
+          <input type="url" id="f_gmb" name="f_gmb" placeholder="g.page/yourbusiness">
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: DOCUMENTS -->
+    <div class="card" id="sec3">
+      <h2>📎 Documents &amp; Branding <span class="opt-badge">all optional</span></h2>
+      <div class="card-desc">Upload any documents that will help us understand your voice, messaging, and brand. PDF, PNG, or JPG only.</div>
+      <hr>
+
+      <div class="field-group">
+        <label>Voice &amp; Messaging Documents <span class="opt-badge">up to 3 PDFs</span></label>
+        <div class="upload-zone" onclick="document.getElementById('voice_docs').click()">
+          <input type="file" id="voice_docs" name="voice_docs" accept=".pdf" multiple>
+          <div class="uz-icon">📄</div>
+          <div class="uz-label">Click to upload PDFs</div>
+          <div class="uz-hint">Brand voice guide, content samples, messaging framework &bull; PDF only &bull; Max 10MB each</div>
+        </div>
+        <div class="file-preview" id="voicePreview"></div>
+      </div>
+
+      <div class="field-row" style="margin-top:14px;">
+        <div class="field-group">
+          <label>Logo File <span class="opt-badge">PNG or JPG</span></label>
+          <div class="upload-zone" onclick="document.getElementById('logo_file').click()">
+            <input type="file" id="logo_file" name="logo_file" accept=".png,.jpg,.jpeg">
+            <div class="uz-icon">🖼️</div>
+            <div class="uz-label" id="logoLabel">Click to upload logo</div>
+            <div class="uz-hint">PNG or JPG &bull; Max 5MB</div>
+          </div>
+          <div id="logoPreview" style="margin-top:8px;display:none;">
+            <img id="logoImg" src="" alt="Logo preview" style="max-width:100px;max-height:70px;border-radius:6px;border:1px solid var(--border);">
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Style Guide <span class="opt-badge">PDF</span></label>
+          <div class="upload-zone" onclick="document.getElementById('style_guide').click()">
+            <input type="file" id="style_guide" name="style_guide" accept=".pdf">
+            <div class="uz-icon">📋</div>
+            <div class="uz-label" id="styleLabel">Click to upload style guide</div>
+            <div class="uz-hint">PDF only &bull; Max 10MB</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-top:14px;">
+        <label for="notes">Anything else you'd like us to know? <span class="opt-badge">optional</span></label>
+        <textarea id="notes" name="notes" rows="3" placeholder="Any additional context, goals, or questions for your session..."></textarea>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="submit-wrap">
+      <button type="submit" class="btn-submit" id="submitBtn">
+        Submit Pre-Session Form 🎙️
+      </button>
+      <div class="privacy-note">
+        Your information is shared only with Podcasts Done For You and used solely to prepare for your planning session.
+      </div>
+    </div>
+
+  </form>
+
+  <!-- SUCCESS SCREEN -->
+  <div id="successScreen">
+    <div class="success-icon">🎉</div>
+    <div class="success-title">You're all set!</div>
+    <div class="success-msg">
+      Thank you for completing the pre-session form.<br>
+      Anthony will review your information before your session.<br><br>
+      If you uploaded any documents, they've been received.<br>
+      We look forward to working with you!
+    </div>
+    <div class="success-ref" id="successRef"></div>
+  </div>
+</div>
+
+<script>
+// ── File handling ────────────────────────────────────────────────────────────
+let voiceFiles = [];
+
+document.getElementById('voice_docs').addEventListener('change', function() {
+  const newFiles = Array.from(this.files);
+  newFiles.forEach(f => {
+    if (voiceFiles.length >= 3) { alert('Maximum 3 documents allowed.'); return; }
+    if (f.size > 10 * 1024 * 1024) { alert(f.name + ' is too large (max 10MB).'); return; }
+    if (!voiceFiles.find(x => x.name === f.name)) voiceFiles.push(f);
+  });
+  this.value = '';
+  renderVoiceFiles();
+});
+
+function renderVoiceFiles() {
+  const preview = document.getElementById('voicePreview');
+  preview.innerHTML = voiceFiles.map((f, i) => `
+    <div class="file-item">
+      <span>📄</span>
+      <span class="fi-name">${f.name}</span>
+      <span class="fi-size">${(f.size/1024).toFixed(0)}KB</span>
+      <button type="button" class="fi-remove" onclick="removeVoice(${i})">✕</button>
+    </div>`).join('');
+}
+
+function removeVoice(i) {
+  voiceFiles.splice(i, 1);
+  renderVoiceFiles();
+}
+
+document.getElementById('logo_file').addEventListener('change', function() {
+  const f = this.files[0];
+  if (!f) return;
+  if (f.size > 5 * 1024 * 1024) { alert('Logo too large (max 5MB).'); this.value = ''; return; }
+  document.getElementById('logoLabel').textContent = f.name;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('logoImg').src = e.target.result;
+    document.getElementById('logoPreview').style.display = 'block';
+  };
+  reader.readAsDataURL(f);
+});
+
+document.getElementById('style_guide').addEventListener('change', function() {
+  const f = this.files[0];
+  if (!f) return;
+  if (f.size > 10 * 1024 * 1024) { alert('Style guide too large (max 10MB).'); this.value = ''; return; }
+  document.getElementById('styleLabel').textContent = f.name;
+});
+
+// ── Progress dots ────────────────────────────────────────────────────────────
+function updateProgress() {
+  const s1 = document.getElementById('sec1').getBoundingClientRect();
+  const s2 = document.getElementById('sec2').getBoundingClientRect();
+  const s3 = document.getElementById('sec3').getBoundingClientRect();
+  const mid = window.innerHeight / 2;
+  let active = 1;
+  if (s2.top < mid) active = 2;
+  if (s3.top < mid) active = 3;
+  [1,2,3].forEach(i => {
+    const dot = document.getElementById('pd' + i);
+    dot.className = 'prog-dot' + (i < active ? ' done' : i === active ? ' active' : '');
+  });
+}
+window.addEventListener('scroll', updateProgress);
+
+// ── Validation ───────────────────────────────────────────────────────────────
+function validate() {
+  let ok = true;
+  const required = [
+    { id: 'f_name', err: 'err_name', fg: 'fg_name' },
+    { id: 'f_biz',  err: 'err_biz',  fg: 'fg_biz'  },
+    { id: 'f_role', err: 'err_role', fg: 'fg_role'  },
+    { id: 'f_industry', err: 'err_industry', fg: 'fg_industry' },
+  ];
+  required.forEach(({ id, err, fg }) => {
+    const el = document.getElementById(id);
+    const errEl = document.getElementById(err);
+    const fgEl = document.getElementById(fg);
+    if (!el.value.trim()) {
+      errEl.style.display = 'block';
+      fgEl.classList.add('has-error');
+      ok = false;
+    } else {
+      errEl.style.display = 'none';
+      fgEl.classList.remove('has-error');
+    }
+  });
+  return ok;
+}
+
+// ── Submit ───────────────────────────────────────────────────────────────────
+document.getElementById('intakeForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  if (!validate()) {
+    document.getElementById('fg_name').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Submitting...';
+
+  const fd = new FormData();
+
+  // Text fields
+  const textFields = [
+    'f_name','f_biz','f_role','f_industry','f_web','f_email','f_creds',
+    'f_linkedin_personal','f_linkedin_biz','f_facebook_personal','f_facebook_biz',
+    'f_instagram','f_reddit','f_twitter','f_tiktok','f_gmb','notes'
+  ];
+  textFields.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) fd.append(id, el.value);
+  });
+
+  // Voice docs (up to 3)
+  voiceFiles.slice(0, 3).forEach((f, i) => {
+    fd.append(`voice_doc_${i+1}`, f, f.name);
+  });
+
+  // Logo
+  const logoInput = document.getElementById('logo_file');
+  if (logoInput.files[0]) fd.append('logo_file', logoInput.files[0], logoInput.files[0].name);
+
+  // Style guide
+  const styleInput = document.getElementById('style_guide');
+  if (styleInput.files[0]) fd.append('style_guide', styleInput.files[0], styleInput.files[0].name);
+
+  try {
+    const resp = await fetch('/submit', { method: 'POST', body: fd });
+    const result = await resp.json();
+
+    if (result.success) {
+      document.getElementById('intakeForm').style.display = 'none';
+      document.getElementById('successScreen').style.display = 'block';
+      document.getElementById('successRef').textContent = 'Reference: ' + result.id.slice(0, 8).toUpperCase();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      throw new Error(result.error || 'Submission failed.');
+    }
+  } catch(err) {
+    btn.disabled = false;
+    btn.innerHTML = 'Submit Pre-Session Form 🎙️';
+    alert('Sorry, there was an error submitting the form: ' + err.message + '\n\nPlease try again or contact anthony@podcastsdoneforyou.com.au');
+  }
+});
+</script>
+</body>
+</html>

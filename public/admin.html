@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDFU — Submissions Admin</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0d1b4b; --navy-mid: #1a3a7a; --cyan: #00b4d8; --cyan-light: #e0f7fa;
+    --orange: #f97316; --white: #fff; --off-white: #f8fafc; --border: #e2e8f0;
+    --text: #1e293b; --text-mid: #475569; --text-light: #94a3b8;
+    --green: #16a34a; --amber: #d97706; --red: #dc2626;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f1f5f9; color: var(--text); }
+  .header { background: linear-gradient(135deg, var(--navy), var(--navy-mid)); color: white; padding: 20px 28px; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 1.1rem; font-weight: 800; }
+  .header p { font-size: 0.78rem; opacity: 0.7; margin-top: 2px; }
+  .btn-refresh { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); border-radius: 7px; padding: 7px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+  .btn-refresh:hover { background: rgba(255,255,255,0.25); }
+  .main { max-width: 1000px; margin: 0 auto; padding: 24px 20px; }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card { background: white; border-radius: 10px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+  .stat-num { font-size: 1.8rem; font-weight: 800; color: var(--navy); }
+  .stat-label { font-size: 0.75rem; color: var(--text-light); font-weight: 600; margin-top: 2px; }
+  .submissions-list { display: flex; flex-direction: column; gap: 12px; }
+  .sub-card { background: white; border-radius: 10px; border: 1.5px solid var(--border); overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .sub-card.status-new { border-left: 4px solid var(--orange); }
+  .sub-card.status-loaded { border-left: 4px solid var(--green); }
+  .sub-card.status-archived { border-left: 4px solid var(--text-light); opacity: 0.7; }
+  .sub-header { padding: 14px 18px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .sub-header:hover { background: var(--off-white); }
+  .sub-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--navy), var(--cyan)); color: white; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; flex-shrink: 0; }
+  .sub-info { flex: 1; min-width: 0; }
+  .sub-name { font-size: 0.92rem; font-weight: 700; color: var(--navy); }
+  .sub-meta { font-size: 0.75rem; color: var(--text-light); margin-top: 2px; }
+  .sub-badges { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 8px; font-size: 0.7rem; font-weight: 700; }
+  .badge-new { background: #fff3e0; color: #e65100; }
+  .badge-loaded { background: #e8f5e9; color: #2e7d32; }
+  .badge-archived { background: #f1f5f9; color: var(--text-light); }
+  .badge-files { background: var(--cyan-light); color: #0277bd; }
+  .sub-toggle { color: var(--text-light); font-size: 1.1rem; transition: transform .2s; }
+  .sub-toggle.open { transform: rotate(180deg); }
+  .sub-body { display: none; padding: 0 18px 18px; border-top: 1px solid var(--border); }
+  .sub-body.open { display: block; }
+  .sub-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+  @media(max-width:600px) { .sub-fields { grid-template-columns: 1fr; } }
+  .sub-field { background: var(--off-white); border-radius: 7px; padding: 8px 12px; }
+  .sf-label { font-size: 0.68rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
+  .sf-value { font-size: 0.82rem; color: var(--navy); margin-top: 2px; word-break: break-all; }
+  .sf-value a { color: var(--cyan); text-decoration: none; }
+  .sf-value a:hover { text-decoration: underline; }
+  .sf-value.empty { color: var(--text-light); font-style: italic; }
+  .sub-files { margin: 12px 0; }
+  .sub-files h4 { font-size: 0.8rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .file-row { display: flex; align-items: center; gap: 8px; background: var(--off-white); border: 1px solid var(--border); border-radius: 7px; padding: 8px 12px; margin-bottom: 6px; }
+  .file-row .fr-icon { font-size: 1.1rem; }
+  .file-row .fr-name { flex: 1; font-size: 0.8rem; font-weight: 600; color: var(--navy); }
+  .file-row .fr-size { font-size: 0.72rem; color: var(--text-light); }
+  .btn-download { padding: 4px 10px; background: var(--navy); color: white; border: none; border-radius: 5px; font-size: 0.72rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn-download:hover { background: var(--cyan); color: var(--navy); }
+  .sub-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .btn-action { padding: 7px 14px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; cursor: pointer; border: none; }
+  .btn-load { background: var(--navy); color: white; }
+  .btn-load:hover { background: var(--cyan); color: var(--navy); }
+  .btn-archive { background: var(--off-white); color: var(--text-mid); border: 1px solid var(--border); }
+  .btn-archive:hover { border-color: var(--navy); }
+  .btn-delete { background: rgba(220,38,38,0.08); color: var(--red); border: 1px solid rgba(220,38,38,0.2); }
+  .btn-delete:hover { background: rgba(220,38,38,0.15); }
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-light); }
+  .empty-state .es-icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.88rem; }
+  .loading { text-align: center; padding: 40px; color: var(--text-light); font-size: 0.88rem; }
+  .notes-field { grid-column: 1 / -1; }
+  .section-label { font-size: 0.72rem; font-weight: 800; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.8px; margin: 14px 0 8px; }
+</style>
+<script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>📥 Pre-Session Submissions</h1>
+    <p>Podcasts Done For You — Admin Panel</p>
+  </div>
+  <button class="btn-refresh" onclick="loadSubmissions()">🔄 Refresh</button>
+</div>
+
+<div class="main">
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="statTotal">—</div>
+      <div class="stat-label">Total Submissions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statNew" style="color:var(--orange)">—</div>
+      <div class="stat-label">New (Unread)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statFiles" style="color:var(--cyan)">—</div>
+      <div class="stat-label">With Files</div>
+    </div>
+  </div>
+
+  <div id="subList" class="submissions-list">
+    <div class="loading">Loading submissions...</div>
+  </div>
+</div>
+
+<script>
+const BASE = window.location.origin;
+
+async function loadSubmissions() {
+  const list = document.getElementById('subList');
+  list.innerHTML = '<div class="loading">Loading...</div>';
+  try {
+    const resp = await fetch(BASE + '/api/submissions');
+    const { submissions } = await resp.json();
+
+    document.getElementById('statTotal').textContent = submissions.length;
+    document.getElementById('statNew').textContent = submissions.filter(s => s.status === 'new').length;
+    document.getElementById('statFiles').textContent = submissions.filter(s => s.fileCount > 0).length;
+
+    if (submissions.length === 0) {
+      list.innerHTML = `<div class="empty-state"><div class="es-icon">📭</div><p>No submissions yet.<br>Share the form link with your clients.</p></div>`;
+      return;
+    }
+
+    list.innerHTML = submissions.map(s => buildCard(s)).join('');
+  } catch(e) {
+    list.innerHTML = `<div class="empty-state"><div class="es-icon">⚠️</div><p>Could not load submissions.<br>${e.message}</p></div>`;
+  }
+}
+
+function buildCard(s) {
+  const initials = ((s.name || '?')[0] + (s.business || '?')[0]).toUpperCase();
+  const date = new Date(s.submittedAt).toLocaleDateString('en-AU', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  const statusBadge = s.status === 'new' ? '<span class="badge badge-new">● New</span>' :
+                      s.status === 'loaded' ? '<span class="badge badge-loaded">✓ Loaded</span>' :
+                      '<span class="badge badge-archived">Archived</span>';
+  const filesBadge = s.fileCount > 0 ? `<span class="badge badge-files">📎 ${s.fileCount} file${s.fileCount>1?'s':''}</span>` : '';
+
+  return `
+  <div class="sub-card status-${s.status}" id="card_${s.id}">
+    <div class="sub-header" onclick="toggleCard('${s.id}')">
+      <div class="sub-avatar">${initials}</div>
+      <div class="sub-info">
+        <div class="sub-name">${s.name || 'Unknown'} &mdash; ${s.business || 'Unknown'}</div>
+        <div class="sub-meta">${s.email || ''} &bull; ${date}</div>
+      </div>
+      <div class="sub-badges">
+        ${statusBadge}
+        ${filesBadge}
+      </div>
+      <div class="sub-toggle" id="toggle_${s.id}">▼</div>
+    </div>
+    <div class="sub-body" id="body_${s.id}">
+      <div class="loading" id="bodyContent_${s.id}">Loading details...</div>
+    </div>
+  </div>`;
+}
+
+async function toggleCard(id) {
+  const body = document.getElementById('body_' + id);
+  const toggle = document.getElementById('toggle_' + id);
+  const isOpen = body.classList.contains('open');
+
+  if (isOpen) {
+    body.classList.remove('open');
+    toggle.classList.remove('open');
+    return;
+  }
+
+  body.classList.add('open');
+  toggle.classList.add('open');
+
+  // Load full details
+  try {
+    const resp = await fetch(BASE + '/api/submission/' + id);
+    const sub = await resp.json();
+    renderCardBody(id, sub);
+  } catch(e) {
+    document.getElementById('bodyContent_' + id).innerHTML = '<p style="color:red">Error loading details.</p>';
+  }
+}
+
+function renderCardBody(id, sub) {
+  const f = sub.fields || {};
+  const files = sub.files || {};
+
+  const field = (label, value, isLink) => {
+    const isEmpty = !value || value.trim() === '';
+    const display = isEmpty ? '<span class="sf-value empty">Not provided</span>' :
+                    isLink ? `<span class="sf-value"><a href="${value}" target="_blank">${value}</a></span>` :
+                    `<span class="sf-value">${value}</span>`;
+    return `<div class="sub-field"><div class="sf-label">${label}</div>${display}</div>`;
+  };
+
+  const socialFields = [
+    ['LinkedIn (Personal)', f.f_linkedin_personal, true],
+    ['LinkedIn (Business)', f.f_linkedin_biz, true],
+    ['Facebook (Personal)', f.f_facebook_personal, true],
+    ['Facebook (Business)', f.f_facebook_biz, true],
+    ['Instagram', f.f_instagram, true],
+    ['Reddit', f.f_reddit, true],
+    ['X / Twitter', f.f_twitter, true],
+    ['TikTok', f.f_tiktok, true],
+    ['Google My Business', f.f_gmb, true],
+  ].filter(([,v]) => v && v.trim());
+
+  const fileRows = Object.entries(files).map(([key, file]) => {
+    const label = key === 'logo_file' ? '🖼️ Logo' :
+                  key === 'style_guide' ? '📋 Style Guide' : '📄 Voice Doc';
+    const icon = key === 'logo_file' ? '🖼️' : key === 'style_guide' ? '📋' : '📄';
+    return `<div class="file-row">
+      <span class="fr-icon">${icon}</span>
+      <span class="fr-name">${file.originalName}</span>
+      <span class="fr-size">${(file.size/1024).toFixed(0)}KB</span>
+      <a class="btn-download" href="${file.url}" download="${file.originalName}" target="_blank">⬇ Download</a>
+    </div>`;
+  }).join('');
+
+  const html = `
+    <div class="section-label">Identity</div>
+    <div class="sub-fields">
+      ${field('Name', f.f_name)}
+      ${field('Business', f.f_biz)}
+      ${field('Role', f.f_role)}
+      ${field('Industry', f.f_industry)}
+      ${field('Website', f.f_web, true)}
+      ${field('Email', f.f_email)}
+      ${f.f_creds ? `<div class="sub-field notes-field"><div class="sf-label">Credentials & Experience</div><span class="sf-value">${f.f_creds}</span></div>` : ''}
+    </div>
+    ${socialFields.length > 0 ? `
+    <div class="section-label">Social Media</div>
+    <div class="sub-fields">
+      ${socialFields.map(([l,v,link]) => field(l,v,link)).join('')}
+    </div>` : ''}
+    ${fileRows ? `
+    <div class="sub-files">
+      <h4>📎 Uploaded Files</h4>
+      ${fileRows}
+    </div>` : ''}
+    ${sub.notes ? `<div class="sub-field notes-field" style="margin-top:8px;"><div class="sf-label">Additional Notes</div><span class="sf-value">${sub.notes}</span></div>` : ''}
+    <div class="sub-actions">
+      <button class="btn-action btn-load" onclick="loadIntoPlanner('${id}')">📥 Load into Planner</button>
+      <button class="btn-action btn-archive" onclick="setStatus('${id}','archived')">📦 Archive</button>
+      <button class="btn-action btn-delete" onclick="deleteSub('${id}')">🗑 Delete</button>
+    </div>`;
+
+  document.getElementById('bodyContent_' + id).innerHTML = html;
+}
+
+async function setStatus(id, status) {
+  await fetch(BASE + '/api/submission/' + id + '/status', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status })
+  });
+  loadSubmissions();
+}
+
+async function deleteSub(id) {
+  if (!confirm('Delete this submission? This cannot be undone.')) return;
+  await fetch(BASE + '/api/submission/' + id, { method: 'DELETE' });
+  loadSubmissions();
+}
+
+function loadIntoPlanner(id) {
+  // Open planner with submission ID as query param
+  const plannerUrl = 'https://sites.super.myninja.ai/fff23af8-0116-4db8-bbf6-abbcdff2cac0/75033cf7/index.html?load=' + id + '&server=' + encodeURIComponent(BASE);
+  window.open(plannerUrl, '_blank');
+  setStatus(id, 'loaded');
+}
+
+// Auto-refresh every 30 seconds
+loadSubmissions();
+setInterval(loadSubmissions, 30000);
+</script>
+</body>
+</html>
